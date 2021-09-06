@@ -45,11 +45,9 @@ class Slither
       # raise( ColumnMismatchError,
       #   "The '#{@name}' section has #{@columns.size} column(s) defined, but there are #{data.size} column(s) provided in the data."
       # ) unless @columns.size == data.size
-      row = ''
-      @columns.each do |column|
-        row += column.format(data[column.name])
-      end
-      row
+      @columns.map do |column|
+        column.format(data[column.name])
+      end.join('')
     end
 
     def parse(line)
