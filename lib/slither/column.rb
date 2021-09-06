@@ -56,7 +56,7 @@ class Slither
       end
 
       def aligner
-        @alignment == :left ? '-' : ''
+        @alignment == :left ? '-'.freeze : ''.freeze
       end
 
       def sizer
@@ -66,7 +66,7 @@ class Slither
       # Manually apply padding. sprintf only allows padding on numeric fields.
       def pad(value)
         if @padding == :zero
-          pad_value(value, '0')
+          pad_value(value, '0'.freeze)
         elsif @padding.is_a? String
           pad_value(value, @padding)
         else
