@@ -27,7 +27,7 @@ class Slither
 
         content = [content] if content.is_a?(Hash)
         content&.each do |row|
-          io << section.format(row) + "\n"
+          io << (section.format(row) + "\n").freeze
         end
       end
     end

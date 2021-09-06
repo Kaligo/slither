@@ -44,7 +44,7 @@ class Slither
     end
 
     def format(value)
-      pad(formatter % to_s(value))
+      pad(formatter % to_s(value)).freeze
     rescue
       puts "Could not format column '#{@name}' as a '#{@type}' with formatter '#{formatter}' and value of '#{value}' (formatted: '#{to_s(value)}'). #{$!}"
     end
