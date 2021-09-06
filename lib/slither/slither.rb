@@ -25,6 +25,13 @@ class Slither
     generator.generate(data)
   end
 
+  def self.stream_into_io(definition_name, data, io, trailing_newline = false)
+    definition = definition(definition_name)
+    raise ArgumentError, "Definition name '#{name}' was not found." unless definition
+    generator = Generator.new(definition, trailing_newline)
+    generator.stream(data, io)
+  end
+
   def self.write(filename, definition_name, data)
     File.open(filename, 'w') do |f|
       f.write generate(definition_name, data)

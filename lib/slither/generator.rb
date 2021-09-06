@@ -20,6 +20,18 @@ class Slither
       generate_file_output
     end
 
+    def stream(data, io)
+      @definition.sections.each do |section|
+        content = data[section.name]
+        raise(Slither::RequiredSectionEmptyError, "Required section '#{section.name}' was empty.") if !content&.any? && !section.optional
+
+        content = [content] if content.is_a?(Hash)
+        content&.each do |row|
+          io << section.format(row) + "\n"
+        end
+      end
+    end
+
     private
 
     def generate_file_output
