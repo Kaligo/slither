@@ -71,6 +71,9 @@ Then either feed it a nested struct with data values to create the file in the d
   # Writes the file
   Slither.write(output_filename, :simple, test_data)
 
+  # Stream the content to a passed IO
+  puts Slither.stream_to_io(:simple, test_data, StringIO.new)
+
 or parse files already in that format into a nested hash:
 
    parsed_data = Slither.parse(input_filename, :simple)
