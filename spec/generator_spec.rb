@@ -182,9 +182,9 @@ describe Slither::Generator do
       @generator = Slither::Generator.new(@definition)
     end
 
-    it "should generate a string with a trailing newline" do
+    it "should generate a string without a trailing newline" do
       io = StringIO.new
-      expected = "HEAD         1\n      Paul    Hewson\n      Dave     Evans\nFOOT         1\n"
+      expected = "HEAD         1\n      Paul    Hewson\n      Dave     Evans\nFOOT         1"
       @generator.stream(@data, io).should
       io.rewind
       io.read.should == expected

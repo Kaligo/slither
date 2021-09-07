@@ -21,13 +21,15 @@ class Slither
     end
 
     def stream(data, io)
+      first_line = true
       @definition.sections.each do |section|
         content = data[section.name]
         raise(Slither::RequiredSectionEmptyError, "Required section '#{section.name}' was empty.") if !content&.any? && !section.optional
 
         content = [content] if content.is_a?(Hash)
         content&.each do |row|
-          io << (section.format(row) + "\n").freeze
+          io << (section.format(row).prepend(new_line_needed(first_line))).freeze
+          first_line = false
         end
       end
     end
@@ -43,6 +45,10 @@ class Slither
     def add_trailing_newline?
       return true if @force_generator_to_add_newline
       @generator_should_add_trailing_newline
+    end
+
+    def new_line_needed(first_line)
+      first_line ? "".freeze : "\n".freeze
     end
   end
 end
