@@ -1,25 +1,20 @@
 require File.join(File.dirname(__FILE__), 'spec_helper')
 
 describe Slither do
-
-  before(:each) do
-    @name = :doc
-    @options = { :align => :left }
-  end
+  let(:definition) { mock('definition') }
 
   describe "when defining a format" do
-    before(:each) do
-      @definition = mock('definition')
-    end
+    let(:name) { :doc }
+    let(:options) { { :align => :left } }
 
     it "should create a new definition using the specified name and options" do
-      Slither.should_receive(:define).with(@name, @options).and_return(@definition)
-      Slither.define(@name , @options)
+      Slither.should_receive(:define).with(name, options).and_return(@definition)
+      Slither.define(name , options)
     end
 
     it "should pass the definition to the block" do
       yielded = nil
-      Slither.define(@name) do |y|
+      Slither.define(name) do |y|
         yielded = y
       end
       yielded.should be_a( Slither::Definition )
@@ -28,7 +23,7 @@ describe Slither do
     it "should add to the internal definition count" do
       Slither.definitions.clear
       Slither.should have(0).definitions
-      Slither.define(@name , @options) {}
+      Slither.define(name , options) {}
       Slither.should have(1).definitions
     end
   end
@@ -39,7 +34,6 @@ describe Slither do
     end
 
     it "should output a string" do
-      definition = mock('definition')
       generator = mock('generator')
       generator.should_receive(:generate).with({})
       Slither.should_receive(:definition).with(:test).and_return(definition)
@@ -58,18 +52,16 @@ describe Slither do
   end
 
   describe "when parsing a file" do
-    before(:each) do
-      @file_name = 'file.txt'
-    end
+    let(:file_name) { 'file.txt' }
 
     it "should check the file exists" do
-      lambda { Slither.parse(@file_name, :test, {}) }.should raise_error(ArgumentError)
+      lambda { Slither.parse(file_name, :test, {}) }.should raise_error(ArgumentError)
     end
 
     it "should raise an error if the definition name is not found" do
       Slither.definitions.clear
       File.stub!(:exists? => true)
-      lambda { Slither.parse(@file_name, :test, {}) }.should raise_error(ArgumentError)
+      lambda { Slither.parse(file_name, :test, {}) }.should raise_error(ArgumentError)
     end
 
     it "should create a parser and call parse" do
@@ -83,7 +75,7 @@ describe Slither do
       Slither::Parser.should_receive(:new).with(definition, file_io).and_return(parser)
       parser.should_receive(:parse).and_return("parse result")
 
-      Slither.parse(@file_name, :test).should eq("parse result")
+      Slither.parse(file_name, :test).should eq("parse result")
     end
   end
 end
