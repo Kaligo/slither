@@ -153,8 +153,9 @@ describe Slither::Generator do
   end
 
   describe "#stream" do
+    let(:trailing_newline) { false }
     before(:each) do
-      @definition = Slither.define :test do |d|
+      @definition = Slither.define :test, trailing_newline: trailing_newline do |d|
         d.header do |h|
           h.trap { |line| line[0,4] == 'HEAD' }
           h.column :type, 4
@@ -188,6 +189,18 @@ describe Slither::Generator do
       @generator.stream(@data, io).should
       io.rewind
       io.read.should == expected
+    end
+
+    context "when trailing newline is needed" do
+      let(:trailing_newline) { true }
+
+      it "should generate a string without a trailing newline" do
+        io = StringIO.new
+        expected = "HEAD         1\n      Paul    Hewson\n      Dave     Evans\nFOOT         1\n"
+        @generator.stream(@data, io).should
+        io.rewind
+        io.read.should == expected
+      end
     end
   end
 end

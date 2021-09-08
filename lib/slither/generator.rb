@@ -28,7 +28,7 @@ class Slither
 
         content = [content] if content.is_a?(Hash)
         content&.each do |row|
-          io << (section.format(row).prepend(new_line_needed(first_line))).freeze
+          io << format_row_for_streaming(row, section, first_line)
           first_line = false
         end
       end
@@ -47,8 +47,17 @@ class Slither
       @generator_should_add_trailing_newline
     end
 
-    def new_line_needed(first_line)
+    def newline_needed(first_line)
       first_line ? "".freeze : "\n".freeze
+    end
+
+    def format_row_for_streaming(row, section, first_line)
+      if add_trailing_newline?
+        section.format(row) + "\n".freeze
+      else
+        add_newline = newline_needed(first_line)
+        section.format(row).prepend(add_newline)
+      end
     end
   end
 end
