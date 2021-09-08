@@ -10,22 +10,22 @@ describe Slither::Definition do
     context "is specified" do
       let(:options) { { align: :right } }
       it "should have an alignment option" do
-        definition.options[:align].should == :right
+        expect(definition.options[:align]).to eq(:right)
       end
     end
 
     context "without any specified alignment" do
       it "should default to being right aligned" do
-        definition.options[:align].should == :right
+        expect(definition.options[:align]).to eq(:right)
       end
     end
 
     context "when :align is passed to the section" do
       it "should override the default" do
-        definition.options[:align].should == :right
+        expect(definition.options[:align]).to eq(:right)
         definition.section('name', :align => :left) {}
         section = definition.sections.find { |sec| sec.name == 'name' }
-        section.options[:align].should eq(:left)
+        expect(section.options[:align]).to eq(:left)
       end
     end
   end
@@ -36,8 +36,8 @@ describe Slither::Definition do
       definition.section :header do |section|
         yielded = section
       end
-      yielded.should be_a(Slither::Section)
-      definition.sections.first.should == yielded
+      expect(yielded).to be_a(Slither::Section)
+      expect(definition.sections.first).to eq(yielded)
     end
 
     it "should magically build a section from an unknown method" do
@@ -46,12 +46,12 @@ describe Slither::Definition do
     end
 
     it "should not create duplicate section names" do
-      lambda { definition.section(:header) {} }.should_not raise_error(ArgumentError)
-      lambda { definition.section(:header) {} }.should raise_error(ArgumentError, "Reserved or duplicate section name: 'header'")
+      expect { definition.section(:header) {} }.not_to raise_error(ArgumentError)
+      expect { definition.section(:header) {} }.to raise_error(ArgumentError, "Reserved or duplicate section name: 'header'")
     end
 
     it "should throw an error if a reserved section name is used" do
-      lambda { definition.section(:spacer) {} }.should raise_error(ArgumentError, "Reserved or duplicate section name: 'spacer'")
+      expect { definition.section(:spacer) {} }.to raise_error(ArgumentError, "Reserved or duplicate section name: 'spacer'")
     end
   end
 
@@ -67,15 +67,15 @@ describe Slither::Definition do
       definition.template :row do |section|
         yielded = section
       end
-      yielded.should == section
+      expect(yielded).to eq(section)
     end
 
     it "add a section to the templates collection" do
-      definition.should have(0).templates
+      expect(definition).to have(0).templates
       definition.template :row do |t|
         t.column :id, 3
       end
-      definition.should have(1).templates
+      expect(definition).to have(1).templates
     end
   end
 end
