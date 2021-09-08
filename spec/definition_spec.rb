@@ -5,33 +5,32 @@ describe Slither::Definition do
   let(:options) { {} }
   let(:section) { mock('section').as_null_object }
 
-  describe "when alignment" do
-
-    context "is specified" do
+  describe 'when alignment' do
+    context 'is specified' do
       let(:options) { { align: :right } }
-      it "should have an alignment option" do
+      it 'should have an alignment option' do
         expect(definition.options[:align]).to eq(:right)
       end
     end
 
-    context "without any specified alignment" do
-      it "should default to being right aligned" do
+    context 'without any specified alignment' do
+      it 'should default to being right aligned' do
         expect(definition.options[:align]).to eq(:right)
       end
     end
 
-    context "when :align is passed to the section" do
-      it "should override the default" do
+    context 'when :align is passed to the section' do
+      it 'should override the default' do
         expect(definition.options[:align]).to eq(:right)
-        definition.section('name', :align => :left) {}
+        definition.section('name', align: :left) {}
         section = definition.sections.find { |sec| sec.name == 'name' }
         expect(section.options[:align]).to eq(:left)
       end
     end
   end
 
-  describe "when creating a section" do
-    it "should create and yield a new section object" do
+  describe 'when creating a section' do
+    it 'should create and yield a new section object' do
       yielded = nil
       definition.section :header do |section|
         yielded = section
@@ -40,29 +39,35 @@ describe Slither::Definition do
       expect(definition.sections.first).to eq(yielded)
     end
 
-    it "should magically build a section from an unknown method" do
-      Slither::Section.should_receive(:new).with(:header, anything()).and_return(section)
+    it 'should magically build a section from an unknown method' do
+      Slither::Section.should_receive(:new).with(:header, anything).and_return(section)
       definition.header {}
     end
 
-    it "should not create duplicate section names" do
+    it 'should not create duplicate section names' do
       expect { definition.section(:header) {} }.not_to raise_error(ArgumentError)
-      expect { definition.section(:header) {} }.to raise_error(ArgumentError, "Reserved or duplicate section name: 'header'")
+      expect do
+        definition.section(:header) do
+        end
+      end.to raise_error(ArgumentError, "Reserved or duplicate section name: 'header'")
     end
 
-    it "should throw an error if a reserved section name is used" do
-      expect { definition.section(:spacer) {} }.to raise_error(ArgumentError, "Reserved or duplicate section name: 'spacer'")
+    it 'should throw an error if a reserved section name is used' do
+      expect do
+        definition.section(:spacer) do
+        end
+      end.to raise_error(ArgumentError, "Reserved or duplicate section name: 'spacer'")
     end
   end
 
-  describe "when creating a template" do
-    it "should create a new section" do
-      Slither::Section.should_receive(:new).with(:row, anything()).and_return(section)
+  describe 'when creating a template' do
+    it 'should create a new section' do
+      Slither::Section.should_receive(:new).with(:row, anything).and_return(section)
       definition.template(:row) {}
     end
 
-    it "should yield the new section" do
-      Slither::Section.should_receive(:new).with(:row, anything()).and_return(section)
+    it 'should yield the new section' do
+      Slither::Section.should_receive(:new).with(:row, anything).and_return(section)
       yielded = nil
       definition.template :row do |section|
         yielded = section
@@ -70,7 +75,7 @@ describe Slither::Definition do
       expect(yielded).to eq(section)
     end
 
-    it "add a section to the templates collection" do
+    it 'add a section to the templates collection' do
       expect(definition).to have(0).templates
       definition.template :row do |t|
         t.column :id, 3

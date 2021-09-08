@@ -4,7 +4,7 @@ describe Slither::Section do
   let(:section) { described_class.new(:body, **options) }
   let(:options) { {} }
 
-  it "should have no columns after creation" do
+  it 'should have no columns after creation' do
     section.columns.should be_empty
   end
 
@@ -12,8 +12,8 @@ describe Slither::Section do
     described_class::RESERVED_NAMES.should == [:spacer]
   end
 
-  describe "when adding columns" do
-    it "should build an ordered column list" do
+  describe 'when adding columns' do
+    it 'should build an ordered column list' do
       section.should have(0).columns
 
       col1 = section.column :id, 10
@@ -26,7 +26,7 @@ describe Slither::Section do
       section.columns[2].should be(col3)
     end
 
-    it "should create spacer columns" do
+    it 'should create spacer columns' do
       section.should have(0).columns
       section.spacer(5)
       section.should have(1).columns
@@ -37,79 +37,82 @@ describe Slither::Section do
       section.columns[0].padding.should eq 'a'
     end
 
-    context "when alignmet is defined on section" do
+    context 'when alignmet is defined on section' do
       let(:options) { { align: :left } }
 
-      it "should override the alignment of the definition" do
+      it 'should override the alignment of the definition' do
         section.options[:align].should == :left
       end
     end
 
-    it "should use a missing method to create a column" do
+    it 'should use a missing method to create a column' do
       section.should have(0).columns
       section.first_name 5
       section.should have(1).columns
     end
 
-    it "should prevent duplicate column names" do
+    it 'should prevent duplicate column names' do
       section.column :id, 10
-      lambda { section.column(:id, 30) }.should raise_error(Slither::DuplicateColumnNameError, "You have already defined a column named 'id'.")
+      lambda {
+        section.column(:id,
+                       30)
+      }.should raise_error(Slither::DuplicateColumnNameError, "You have already defined a column named 'id'.")
     end
 
-    it "should allow duplicate column names that are reserved (i.e. spacer)" do
+    it 'should allow duplicate column names that are reserved (i.e. spacer)' do
       section.spacer 10
-      lambda { section.spacer 10 }.should_not raise_error(Slither::DuplicateColumnNameError)
+      -> { section.spacer 10 }.should_not raise_error(Slither::DuplicateColumnNameError)
     end
   end
 
-  it "should accept and store the trap as a block" do
+  it 'should accept and store the trap as a block' do
     section.trap { |v| v == 4 }
     trap = section.instance_variable_get(:@trap)
     trap.should be_a(Proc)
     trap.call(4).should == true
   end
 
-  describe "when adding a template" do
-    let(:template) { mock('templated section', :columns => [1,2,3], :options => {}) }
-    let(:definition) { mock("definition", :templates => { :test => template }) }
+  describe 'when adding a template' do
+    let(:template) { mock('templated section', columns: [1, 2, 3], options: {}) }
+    let(:definition) { mock('definition', templates: { test: template }) }
     let(:options) { { align: :left } }
     before do
       section.definition = definition
     end
 
-    it "should ensure the template exists" do
-      definition.stub! :templates => {}
-      lambda { section.template(:none) }.should raise_error(ArgumentError)
+    it 'should ensure the template exists' do
+      definition.stub! templates: {}
+      -> { section.template(:none) }.should raise_error(ArgumentError)
     end
 
-    it "should add the template columns to the current column list" do
+    it 'should add the template columns to the current column list' do
       template.should_receive(:length).and_return(0)
       section.template :test
       section.should have(3).columns
     end
 
-    it "should merge the template option" do
-       section.definition = definition
-       template.should_receive(:length).and_return(0)
-       template.stub! :options => {:align => :right}
-       section.template :test
-       section.options.should == {:align => :left}
+    it 'should merge the template option' do
+      section.definition = definition
+      template.should_receive(:length).and_return(0)
+      template.stub! options: { align: :right }
+      section.template :test
+      section.options.should == { align: :left }
     end
   end
 
-  describe "when formatting a row" do
-    let(:data) { { :id => 3, :name => "Ryan" } }
+  describe 'when formatting a row' do
+    let(:data) { { id: 3, name: 'Ryan' } }
 
-    it "should default to string data aligned right" do
+    it 'should default to string data aligned right' do
       section.column(:id, 5)
       section.column(:name, 10)
-      section.format(data).should == "    3      Ryan"
+      section.format(data).should == '    3      Ryan'
     end
 
-    it "should left align if asked" do
+    it 'should left align if asked' do
       section.column(:id, 5)
-      section.column(:name, 10, :align => :left)
-      section.format(data).should == "    3Ryan      "
+      section.column(:name, 10, align: :left)
+      section.format(data).should == '    3Ryan      '
     end
 
     # it "should raise an error if the data and column definitions aren't the same size" do
@@ -121,18 +124,18 @@ describe Slither::Section do
     # end
   end
 
-  describe "when parsing a file" do
-    let(:column_content) { { :id => 5, :first => 10, :last => 10, :state => 2 } }
+  describe 'when parsing a file' do
+    let(:column_content) { { id: 5, first: 10, last: 10, state: 2 } }
     let(:line) { '   45      Ryan      WoodSC ' }
 
-    it "should return a key for key column" do
-      column_content.each { |k,v| section.column(k, v) }
+    it 'should return a key for key column' do
+      column_content.each { |k, v| section.column(k, v) }
       parsed = section.parse(line)
       column_content.each_key { |name| parsed.should have_key(name) }
     end
 
-    it "should not return a key for reserved names" do
-      column_content.each { |k,v| section.column(k, v) }
+    it 'should not return a key for reserved names' do
+      column_content.each { |k, v| section.column(k, v) }
       section.spacer 5
       section.should have(5).columns
       parsed = section.parse(line)
@@ -140,7 +143,7 @@ describe Slither::Section do
     end
   end
 
-  it "should try to match a line using the trap" do
+  it 'should try to match a line using the trap' do
     section.trap do |line|
       line == 'hello'
     end
