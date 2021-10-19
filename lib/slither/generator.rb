@@ -61,7 +61,7 @@ class Slither
     end
 
     def newline
-      @definition.options[:new_line] || "\n".freeze
+      @newline ||= @definition.options[:new_line] || "\n".freeze
     end
   end
 end
